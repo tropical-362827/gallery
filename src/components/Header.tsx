@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import styled from 'styled-components';
 import { getLocalizedGameShortTitle, useI18n } from '../i18n';
-import type { LocalePreference } from '../i18n/config';
+import { LOCALE_LABELS, type LocalePreference } from '../i18n/config';
 import { GalleryData } from '../types/gallery';
 import { fetchGalleryData, getGamesForNavigation } from '../utils/galleryData';
 
@@ -220,8 +220,9 @@ export default function Header() {
               }}
             >
               <option value="auto">{messages.header.languageAuto}</option>
-              <option value="ja">{messages.header.languageJa}</option>
-              <option value="en">{messages.header.languageEn}</option>
+              {Object.entries(LOCALE_LABELS).map(([code, label]) => (
+                <option key={code} value={code} lang={code}>{label}</option>
+              ))}
             </LocaleSelect>
           )}
 

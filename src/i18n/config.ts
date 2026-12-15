@@ -1,8 +1,20 @@
 import type { ConvertTarget } from 'koikatu.js';
 import type { Character } from '../types/gallery';
+import { ZH_HANS_MESSAGES, ZH_HANT_MESSAGES } from './zh';
 
-export type Locale = 'ja' | 'en';
+export const LOCALE_LABELS = {
+  ja: '日本語',
+  en: 'English',
+  'zh-Hans': '简体中文',
+  'zh-Hant': '繁體中文',
+};
+
+export type Locale = keyof typeof LOCALE_LABELS;
 export type LocalePreference = 'auto' | Locale;
+
+export function isLocale(value: string): value is Locale {
+  return Object.prototype.hasOwnProperty.call(LOCALE_LABELS, value);
+}
 
 export interface Messages {
   common: {
@@ -16,8 +28,6 @@ export interface Messages {
     toggleMenu: string;
     languageSelectAria: string;
     languageAuto: string;
-    languageJa: string;
-    languageEn: string;
   };
   home: {
     heroDescription1: string;
@@ -72,8 +82,6 @@ const JA_MESSAGES: Messages = {
     toggleMenu: 'Toggle menu',
     languageSelectAria: '表示言語',
     languageAuto: '自動',
-    languageJa: '日本語',
-    languageEn: 'English',
   },
   home: {
     heroDescription1: 'Xにて公開しているゲームのSSを置いておく場所です！',
@@ -128,8 +136,6 @@ const EN_MESSAGES: Messages = {
     toggleMenu: 'Toggle menu',
     languageSelectAria: 'Display language',
     languageAuto: 'Auto',
-    languageJa: '日本語',
-    languageEn: 'English',
   },
   home: {
     heroDescription1: 'A place to keep the game screenshots I share on X.',
@@ -175,83 +181,77 @@ const EN_MESSAGES: Messages = {
 export const MESSAGES: Record<Locale, Messages> = {
   ja: JA_MESSAGES,
   en: EN_MESSAGES,
+  'zh-Hans': ZH_HANS_MESSAGES,
+  'zh-Hant': ZH_HANT_MESSAGES,
 };
 
-const ENGLISH_GAME_COPY: Record<string, { title: string; shortTitle: string; description: string }> = {
-  ac: {
-    title: 'AiComi',
-    shortTitle: 'AC',
-    description: 'Scene and character data for AiComi',
-  },
-  svs: {
-    title: 'Summer Vacation Scramble',
-    shortTitle: 'SVS',
-    description: 'Scene and character data for Summer Vacation Scramble',
-  },
-  hc: {
-    title: 'Honeycome',
-    shortTitle: 'HC',
-    description: 'Scene and character data for Honeycome',
-  },
-  kks: {
-    title: 'Koikatsu Sunshine',
-    shortTitle: 'KKS',
-    description: 'Scene and character data for Koikatsu Sunshine',
-  },
-  kk: {
-    title: 'Koikatsu',
-    shortTitle: 'KK',
-    description: 'Scene and character data for Koikatsu',
-  },
+interface GameCopy {
+  title: string;
+  shortTitle: string;
+  description: Record<Exclude<Locale, 'ja'>, string>;
+}
+
+function gameCopy(title: string, shortTitle: string): GameCopy {
+  return {
+    title,
+    shortTitle,
+    description: {
+      en: `Scene and character data for ${title}`,
+      'zh-Hans': `《${title}》的场景和角色数据`,
+      'zh-Hant': `《${title}》的場景和角色資料`,
+    },
+  };
+}
+
+const GAME_COPY: Record<string, GameCopy> = {
+  ac: gameCopy('AiComi', 'AC'),
+  svs: gameCopy('Summer Vacation Scramble', 'SVS'),
+  hc: gameCopy('Honeycome', 'HC'),
+  kks: gameCopy('Koikatsu Sunshine', 'KKS'),
+  kk: gameCopy('Koikatsu', 'KK'),
   'kk-kks-mod': {
     title: 'Koikatsu (MOD)',
     shortTitle: 'KK(mod)',
-    description: 'Scene and character data using mods for Koikatsu or Koikatsu Sunshine',
+    description: {
+      en: 'Scene and character data using mods for Koikatsu or Koikatsu Sunshine',
+      'zh-Hans': '使用了《Koikatsu》或《Koikatsu Sunshine》MOD 的场景和角色数据',
+      'zh-Hant': '使用了《Koikatsu》或《Koikatsu Sunshine》MOD 的場景和角色資料',
+    },
   },
 };
 
-const TARGET_LABELS: Record<Locale, Record<ConvertTarget, string>> = {
-  ja: {
-    KK: 'コイカツ',
-    KKS: 'コイカツサンシャイン',
-    EC: 'エモクリ',
-    HC: 'ハニカム',
-    SV: 'サマすく',
-    AC: 'アイコミ',
-  },
-  en: {
-    KK: 'Koikatsu',
-    KKS: 'Koikatsu Sunshine',
-    EC: 'Emotion Creators',
-    HC: 'Honeycome',
-    SV: 'Summer Vacation Scramble',
-    AC: 'AiComi',
-  },
+const JA_TARGET_LABELS: Record<ConvertTarget, string> = {
+  KK: 'コイカツ',
+  KKS: 'コイカツサンシャイン',
+  EC: 'エモクリ',
+  HC: 'ハニカム',
+  SV: 'サマすく',
+  AC: 'アイコミ',
 };
 
-const TARGET_SHORT_LABELS: Record<Locale, Record<ConvertTarget, string>> = {
-  ja: {
-    KK: 'コイカツ',
-    KKS: 'コイカツサンシャイン',
-    EC: 'エモクリ',
-    HC: 'ハニカム',
-    SV: 'サマすく',
-    AC: 'アイコミ',
-  },
-  en: {
-    KK: 'KK',
-    KKS: 'KKS',
-    EC: 'EC',
-    HC: 'HC',
-    SV: 'SVS',
-    AC: 'AC',
-  },
+const TARGET_GAMES: Record<ConvertTarget, GameCopy> = {
+  KK: GAME_COPY.kk,
+  KKS: GAME_COPY.kks,
+  EC: gameCopy('Emotion Creators', 'EC'),
+  HC: GAME_COPY.hc,
+  SV: GAME_COPY.svs,
+  AC: GAME_COPY.ac,
 };
 
 function normalizeLocale(value: string): Locale | null {
   const language = value.toLowerCase().split(/[-_]/)[0];
   if (language === 'ja' || language === 'en') {
     return language;
+  }
+
+  if (language === 'zh') {
+    // 明示された文字体系を優先し、未指定なら地域から推定する。
+    try {
+      const locale = new Intl.Locale(value.replace(/_/g, '-'));
+      return locale.maximize().script === 'Hant' ? 'zh-Hant' : 'zh-Hans';
+    } catch {
+      return 'zh-Hans';
+    }
   }
 
   return null;
@@ -271,7 +271,7 @@ export function getLocalizedGameTitle(gameId: string, fallbackTitle: string, loc
     return fallbackTitle;
   }
 
-  return ENGLISH_GAME_COPY[gameId]?.title ?? fallbackTitle;
+  return GAME_COPY[gameId]?.title ?? fallbackTitle;
 }
 
 export function getLocalizedGameShortTitle(gameId: string, fallbackTitle: string, locale: Locale): string {
@@ -279,7 +279,7 @@ export function getLocalizedGameShortTitle(gameId: string, fallbackTitle: string
     return fallbackTitle;
   }
 
-  return ENGLISH_GAME_COPY[gameId]?.shortTitle ?? fallbackTitle;
+  return GAME_COPY[gameId]?.shortTitle ?? fallbackTitle;
 }
 
 export function getLocalizedGameDescription(
@@ -291,15 +291,15 @@ export function getLocalizedGameDescription(
     return fallbackDescription;
   }
 
-  return ENGLISH_GAME_COPY[gameId]?.description ?? fallbackDescription;
+  return GAME_COPY[gameId]?.description[locale] ?? fallbackDescription;
 }
 
 export function getLocalizedTargetLabel(target: ConvertTarget, locale: Locale): string {
-  return TARGET_LABELS[locale][target];
+  return locale === 'ja' ? JA_TARGET_LABELS[target] : TARGET_GAMES[target].title;
 }
 
 export function getLocalizedTargetShortLabel(target: ConvertTarget, locale: Locale): string {
-  return TARGET_SHORT_LABELS[locale][target];
+  return locale === 'ja' ? JA_TARGET_LABELS[target] : TARGET_GAMES[target].shortTitle;
 }
 
 export function getLocalizedCharacterName(character: Character, locale: Locale): string {
