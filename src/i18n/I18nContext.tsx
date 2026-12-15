@@ -8,6 +8,7 @@ import {
 } from 'react';
 import {
   detectLocale,
+  isLocale,
   MESSAGES,
   type Locale,
   type LocalePreference,
@@ -34,7 +35,7 @@ function getStoredLocalePreference(): LocalePreference {
   }
 
   const storedValue = window.localStorage.getItem(LOCALE_PREFERENCE_STORAGE_KEY);
-  if (storedValue === 'ja' || storedValue === 'en') {
+  if (storedValue && isLocale(storedValue)) {
     return storedValue;
   }
 
